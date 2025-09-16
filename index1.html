@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>UrbanBites - The Complete Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00A79D;
+            --primary-gradient: linear-gradient(45deg, #00A79D, #00c2b6);
+            --dark-bg: #121212;
+            --card-bg: #1E1E1E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B3B3B3;
+            --rating-gold: #FFC700;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--dark-bg); color: var(--text-primary); margin: 0; padding-bottom: 80px; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+        
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--dark-bg); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease-out; }
+        #splash-screen i { font-size: 5rem; color: var(--primary-color); }
+        #splash-screen h1 { font-size: 2.5rem; margin-top: 20px; }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .page-detail { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--dark-bg); z-index: 1001; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); overflow-y: auto; padding-bottom: 100px; }
+        .page-detail.active { transform: translateX(0); }
+        .container { padding: 0 15px; max-width: 1200px; margin: 0 auto; }
+        .section-title { font-size: 1.2rem; font-weight: 600; margin: 25px 0 15px; }
+        .hidden { display: none !important; }
+
+        .back-btn { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+        .action-btn { display: block; width: 100%; padding: 15px; background: var(--primary-gradient); color: var(--text-primary); border: none; border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer; }
+
+        .app-header { padding: 20px 15px; }
+        .search-bar { margin: 0 15px 20px; position: relative; }
+        .search-bar input { width: 100%; padding: 15px 20px 15px 50px; border-radius: 12px; border: 1px solid #333; background-color: var(--card-bg); color: var(--text-primary); font-size: 1rem; }
+        .search-bar i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+        
+        .offer-slider { display: flex; overflow-x: auto; gap: 15px; scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: 15px; }
+        .offer-slider::-webkit-scrollbar { display: none; }
+        .offer-card { flex: 0 0 85%; height: 160px; border-radius: 15px; background-size: cover; background-position: center; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 15px; scroll-snap-align: start; }
+        .horizontal-scroll { display: flex; overflow-x: auto; gap: 15px; padding-bottom: 15px; scrollbar-width: none; }
+        .horizontal-scroll::-webkit-scrollbar { display: none; }
+        .category-card { text-align: center; flex-shrink: 0; cursor: pointer; padding: 10px; border-radius: 12px; border: 2px solid transparent; transition: all 0.3s ease; }
+        .category-card.active { border-color: var(--primary-color); background-color: rgba(0, 167, 157, 0.1); }
+        
+        .restaurant-list { display: grid; gap: 20px; }
+        .restaurant-card { background-color: var(--card-bg); border-radius: 15px; overflow: hidden; cursor: pointer; }
+        .restaurant-card-image { width: 100%; height: 150px; object-fit: cover; }
+        .restaurant-card-info { padding: 15px; }
+        .skeleton-card { background-color: var(--card-bg); border-radius: 15px; }
+        .skeleton-image { height: 150px; background-color: #333; }
+        .skeleton-text { height: 20px; background-color: #333; margin: 15px; border-radius: 5px; animation: pulse 1.5s infinite ease-in-out; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+        .detail-header .back-btn { position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.5); width: 40px; height: 40px; border-radius: 50%; z-index: 2; }
+        .detail-hero-image { width: 100%; height: 250px; object-fit: cover; }
+        .detail-info { background-color: var(--card-bg); border-radius: 20px 20px 0 0; margin-top: -20px; position: relative; padding: 20px; }
+        .menu-item { display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid #333; }
+        .menu-item-info { flex-grow: 1; display: flex; align-items: center; gap: 15px; }
+        .menu-item-info img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+        .add-btn { background: var(--primary-light); color: var(--primary-color); border: 1px solid var(--primary-color); border-radius: 8px; padding: 8px 15px; font-weight: 600; cursor: pointer; }
+
+        .profile-header { text-align: center; padding: 30px 0; }
+        .profile-avatar { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--primary-color); margin: 0 auto 15px; object-fit: cover; }
+        .profile-options { margin-top: 20px; }
+        .profile-option { display: flex; align-items: center; padding: 20px 15px; background-color: var(--card-bg); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+        .profile-option i { font-size: 1.2rem; color: var(--primary-color); width: 40px; }
+        .logout-btn { margin: 30px 15px; background-color: #4a1f1f; color: #e57373; text-align: center; padding: 15px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+        .generic-modal { padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--text-secondary); }
+        .form-group input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #333; background-color: #121212; color: white; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .modal-overlay.visible { opacity: 1; visibility: visible; }
+        .modal-content { background-color: var(--card-bg); padding: 25px; border-radius: 15px; width: 90%; max-width: 450px; box-shadow: 0 0 40px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; }
+        .modal-overlay.visible .modal-content { transform: scale(1); }
+        #cart-modal .cart-item-list { max-height: 40vh; overflow-y: auto; padding-right: 10px; }
+        .cart-item { display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid #333; }
+        .quantity-control { display: flex; align-items: center; gap: 10px; background-color: #333; border-radius: 8px; }
+        .quantity-control button { background: none; border: none; color: var(--primary-color); font-size: 1.2rem; width: 30px; cursor: pointer; }
+        .billing-details { border-top: 1px solid #333; margin-top: 20px; padding-top: 20px; }
+        .billing-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        #grand-total-row { font-weight: 700; font-size: 1.2rem; }
+        .clear-cart-btn { background: none; border: 1px solid #e57373; color: #e57373; padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
+
+        #tracking-map { width: 100%; height: 100%; }
+        .rider-info-card { position: absolute; bottom: 0; left: 0; width: 100%; background-color: var(--card-bg); border-radius: 20px 20px 0 0; padding: 20px; box-shadow: 0 -5px 20px rgba(0,0,0,0.3); }
+        .rider-details img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
+        
+        #cart-view { position: fixed; bottom: 80px; left: 50%; transform: translate(-50%, 200%); width: 90%; max-width: 500px; background: var(--primary-gradient); padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; transition: transform 0.4s cubic-bezier(0.17, 0.67, 0.25, 1.25); cursor: pointer; }
+        #cart-view.visible { transform: translate(-50%, 0); }
+        #toast { position: fixed; bottom: 150px; left: 50%; transform: translate(-50%, 100px); background-color: #2D2D2D; padding: 12px 20px; border-radius: 8px; z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.4s ease; }
+        #toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background-color: var(--card-bg); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #333; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-secondary); cursor: pointer; }
+        .nav-item.active { color: var(--primary-color); }
+    </style>
+</head>
+<body>
+    
+    <div id="splash-screen"><i class="fas fa-utensils"></i><h1>UrbanBites</h1></div>
+
+    <div id="home-page" class="page active"><div class="container"><header class="app-header"><div class="location-info"><div class="location-name"><i class="fas fa-map-marker-alt"></i> Hanamkonda</div></div></header><main><div class="search-bar"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search for restaurants..."></div><section id="offer-slider-container"></section><section><div class="horizontal-scroll" id="category-container"><div class="category-card active" data-filter="all"><p>All</p></div><div class="category-card" data-filter="Biryani"><p>Biryani</p></div><div class="category-card" data-filter="Pizza"><p>Pizza</p></div><div class="category-card" data-filter="Chinese"><p>Chinese</p></div><div class="category-card" data-filter="Ice Cream"><p>Ice Cream</p></div><div class="category-card" data-filter="South Indian"><p>South Indian</p></div></div></section><section><h2 class="section-title">All Restaurants</h2><div class="restaurant-list" id="restaurantList"></div><div id="empty-state" class="hidden">No restaurants found.</div></section></main></div></div>
+   <div id="search-page" class="page">
+        <div class="container">
+            <header class="app-header" style="padding-bottom: 0;"><h2 style="font-size: 1.5rem; font-weight: 700;">Search</h2></header>
+            <main>
+                <div class="search-bar" style="margin: 20px 0;"><i class="fas fa-search"></i><input type="text" id="searchPageInput" placeholder="Search for restaurants or dishes..."></div>
+                <section>
+                    <div class="restaurant-list" id="searchResultList">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 40px 0;"><i class="fas fa-search" style="font-size: 2rem; margin-bottom: 10px;"></i><br>Find your next meal.</p>
+                    </div>
+                    <div id="search-empty-state" class="hidden" style="text-align: center; color: var(--text-secondary); padding: 40px 0;"><i class="fas fa-sad-tear" style="font-size: 2rem; margin-bottom: 10px;"></i><br>Sorry, we couldn't find any results.</div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="profile-page" class="page"><div class="container"><div class="profile-header"><img src="https://static.vecteezy.com/system/resources/previews/019/896/012/original/female-user-avatar-icon-in-flat-design-style-person-signs-illustration-png.png" alt="User Avatar" class="profile-avatar"><h2>Hasini Rao</h2></div><div class="profile-options"><div class="profile-option" data-modal="order-history-modal"><i class="fas fa-receipt"></i><span>My Orders</span><i class="fas fa-chevron-right"></i></div><div class="profile-option" data-modal="addresses-modal"><i class="fas fa-map-marker-alt"></i><span>Manage Addresses</span><i class="fas fa-chevron-right"></i></div><div class="profile-option" data-modal="payments-modal"><i class="fas fa-credit-card"></i><span>Payment Methods</span><i class="fas fa-chevron-right"></i></div><div id="logout-btn" class="logout-btn">Logout</div></div></div></div>
+
+    <div id="restaurant-page" class="page-detail"></div>
+    <div id="cart-modal" class="modal-overlay"><div class="modal-content"></div></div>
+    <div id="order-history-modal" class="page-detail"><div class="container generic-modal"></div></div>
+    <div id="addresses-modal" class="page-detail"><div class="container generic-modal"></div></div>
+    <div id="payments-modal" class="page-detail"><div class="container generic-modal"></div></div>
+    <div id="rider-tracking-modal" class="page-detail"><div id="tracking-map"></div><div class="rider-info-card"><button class="close-btn" onclick="pages.closeRiderTracking()"><i class="fas fa-times"></i></button><div class="rider-details"><img src="https://tse2.mm.bing.net/th/id/OIP.L1HiAS_UYwIc2__T0HFvZwHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Rider Avatar"><div><h4>Ravi is on the way!</h4><p>Delivering to: <span id="delivery-address-display"></span></p></div></div></div></div>
+    
+    <nav class="bottom-nav"><div class="nav-item active" data-target="home-page"><i class="fas fa-home"></i> Home</div><div class="nav-item" data-target="search-page"><i class="fas fa-search"></i> Search</div><div class="nav-item" data-target="profile-page"><i class="fas fa-user"></i> Profile</div></nav>
+    <div id="cart-view"><span id="cart-info"></span><i class="fas fa-shopping-bag"></i> &nbsp; View Cart</div>
+    <div id="toast"></div>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD64qK8gDfgmV6gOMtLvh_ZSI31TbN_7mI&libraries=geometry&v=weekly" async defer></script>
+    <script>
+        const restaurants = [
+            { id: 1, name: "Paradise Biryani", tags: ["Biryani", "North Indian"], rating: 4.5, image: "https://b.zmtcdn.com/data/pictures/chains/4/19614414/386fbf0850dd2755a4580f5b154ae6ca.jpg", menu: [{id:101, name:"Chicken Biryani", price: 280, type:"non-veg", image: "https://www.cubesnjuliennes.com/wp-content/uploads/2020/07/Chicken-Biryani-Recipe.jpg"}, {id:102, name:"Mutton Biryani", price: 350, type:"non-veg", image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?q=80&w=1680"}, {id:103, name:"Veg Biryani", price:220, type:"veg", image: "https://tse3.mm.bing.net/th/id/OIP.RkCl2QbBk6htAMvhwZswVgHaE8?rs=1&pid=ImgDetMain&o=7&rm=3"}], lat: 17.9754, lng: 79.5938 },
+            { id: 2, name: "Domino's Pizza", tags: ["Pizza", "Fast Food"], rating: 4.2, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2940", menu: [{id:201, name:"Margherita", price: 300, type:"veg", image: "https://images.unsplash.com/photo-1594007654729-407eedc4be65?q=80&w=1587"}, {id:202, name:"Pepperoni", price: 450, type:"non-veg", image: "https://images.unsplash.com/photo-1528137871618-79d2761e3fd5?q=80&w=1740"}, {id:203, name:"Garlic Bread", price: 150, type:"veg", image: "https://tse4.mm.bing.net/th/id/OIP.HJpariHOxomUAB_0s1u8jwHaFd?rs=1&pid=ImgDetMain&o=7&rm=3"}], lat: 18.0121, lng: 79.5750 },
+            { id: 3, name: "Wok Hei", tags: ["Chinese", "Asian"], rating: 4.6, image: "https://tse1.mm.bing.net/th/id/OIP.-p1kJesxlzdLd1z5Q5-95gHaE7?rs=1&pid=ImgDetMain&o=7&rm=3", menu: [{id:301, name:"Chilli Paneer", price: 250, type:"veg", image: "https://wallpapercave.com/wp/wp10217782.jpg"}, {id:302, name:"Hakka Noodles", price: 220, type:"veg", image: "https://www.whiskaffair.com/wp-content/uploads/2020/03/Hakka-Noodles-2-3.jpg"}, {id:303, name:"Chicken Manchurian", price: 280, type:"non-veg", image: "https://tse1.mm.bing.net/th/id/OIP.9Q4CN5fcR26GsiWftzhongHaEK?rs=1&pid=ImgDetMain&o=7&rm=3"}], lat: 17.9897, lng: 79.5794 },
+            { id: 4, name: "Udipi's Hotel", tags: ["South Indian"], rating: 4.4, image: "https://images.says.com/uploads/story_source/source_image/684974/406b.jpg", menu: [{id:401, name:"Masala Dosa", price: 80, type:"veg", image: "https://tse3.mm.bing.net/th/id/OIP.A3rqW3t_RM32Sh0d6CZUBAHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"}, {id:402, name:"Idli Sambar", price: 60, type:"veg", image: "https://shwetainthekitchen.com/wp-content/uploads/2022/01/Idli-Sambar.jpg"}, {id:403, name:"Poori", price: 70, type:"veg", image: "https://tse2.mm.bing.net/th/id/OIP.V0Jp2AZfPgGQ64w9I8sRQQHaGw?rs=1&pid=ImgDetMain&o=7&rm=3"}], lat: 17.9995, lng: 79.5910 },
+            { id: 5, name: "Cream Stone", tags: ["Ice Cream", "Desserts"], rating: 4.8, image: "https://www.chaibisket.com/cdn/shop/articles/Cream-Stone-1.jpg?v=1727454153", menu: [{id:501, name:"Chocolate Overload", price: 220, type:"veg", image: "https://i0.wp.com/tossncook.com/wp-content/uploads/2020/11/Chocolate-Overload-1.jpg"}, {id:502, name:"Fruit Exotica", price: 240, type:"veg", image: "https://tse2.mm.bing.net/th/id/OIP.OwQEKA2dar6rBO4LBwU7kwAAAA?rs=1&pid=ImgDetMain&o=7&rm=3"}], lat: 18.0050, lng: 79.5850 },
+            { id: 6, name: "Telangana Spice", tags: ["South Indian", "Biryani"], rating: 4.7, image: "https://b.zmtcdn.com/data/pictures/9/18683769/6d25bdbfc9891a29e5531b8939389a3f.jpg", menu: [{id:601, name:"Natu Kodi Pulusu", price: 320, type:"non-veg", image: "https://th.bing.com/th/id/R.f6ad7fb581cecb24cbc3c054779caf80?rik=IdyU4AnDLahF7g&riu=http%3a%2f%2f1.bp.blogspot.com%2f-sbmL2nqfN28%2fUfevyvKya8I%2fAAAAAAAAE00%2fPJUJj0Pz1cA%2fs1600%2fIMG_1203.JPG&ehk=fW%2fnPEkGMw77maSzg%2bvYzyxG81%2bnZLgi%2ft9o8TIMfL0%3d&risl=&pid=ImgRaw&r=0"}, {id:602, name:"Pachi Pulusu", price: 120, type:"veg", image: "https://i.ytimg.com/vi/EpWaHUJW5VU/maxresdefault.jpg"}], lat: 17.9850, lng: 79.6050 },
+            { id: 7, name: "Cafe Connect", tags: ["Fast Food", "Desserts"], rating: 4.3, image: "https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1740", menu: [{id:701, name:"Veg Burger", price: 150, type:"veg", image: "https://www.blondelish.com/wp-content/uploads/2016/04/Vegetarian-burger-recipe-13.jpg"}, {id:702, name:"Cold Coffee", price: 180, type:"veg", image: "https://tse2.mm.bing.net/th/id/OIP.91z5YZd9d-a3atvPpGGR8wHaE3?rs=1&pid=ImgDetMain&o=7&rm=3"}], lat: 18.0010, lng: 79.5810 },
+            { id: 8, name: "Deccan Pavilion", tags: ["North Indian", "Chinese"], rating: 4.5, image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1740", menu: [{id:801, name:"Paneer Butter Masala", price: 280, type:"veg", image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?q=80&w=1680"}, {id:802, name:"Garlic Naan", price: 60, type:"veg", image: "https://tse2.mm.bing.net/th/id/OIP.CPLhAVF8Ze3ktj9qWEogGgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"}], lat: 17.9950, lng: 79.5880 }
+        ];
+        const offers = [{ image: "url('https://images.unsplash.com/photo-1589302168068-964664d93dc0?q=80&w=3174')" }, { image: "url('https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2940')" }];
+        
+        const state = { cart: [], currentFilter: 'all', orderHistory: [] };
+        let riderAnimation, trackingMap;
+        const dom = {
+            splash: document.getElementById('splash-screen'),
+            restaurantList: document.getElementById('restaurantList'),
+            categoryContainer: document.getElementById('category-container'),
+            searchInput: document.getElementById('searchInput'),
+            restaurantPage: document.getElementById('restaurant-page'),
+            cartView: document.getElementById('cart-view'),
+            cartInfo: document.getElementById('cart-info'),
+            toast: document.getElementById('toast'),
+            offerSliderContainer: document.getElementById('offer-slider-container'),
+            riderTrackingModal: document.getElementById('rider-tracking-modal'),
+            logoutBtn: document.getElementById('logout-btn')
+        };
+
+        const render = {
+            restaurants: (filter = state.currentFilter, query = '') => {
+                render.skeletons();
+                setTimeout(() => {
+                    let filtered = restaurants;
+                    if (filter !== 'all') filtered = filtered.filter(r => r.tags.includes(filter));
+                    if (query) { query = query.toLowerCase(); filtered = filtered.filter(r => r.name.toLowerCase().includes(query)); }
+                    dom.restaurantList.innerHTML = '';
+                    document.getElementById('empty-state').classList.toggle('hidden', filtered.length > 0);
+                    filtered.forEach(r => dom.restaurantList.innerHTML += `<div class="restaurant-card" data-id="${r.id}"><img class="restaurant-card-image" src="${r.image}" alt="${r.name}"><div class="restaurant-card-info"><h3>${r.name}</h3><div><span class="rating"><i class="fas fa-star"></i> ${r.rating}</span> • <span>${r.tags[0]}</span></div></div></div>`);
+                }, 500);
+            },
+            skeletons: () => {
+                dom.restaurantList.innerHTML = Array(4).fill('<div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div></div>').join('');
+                document.getElementById('empty-state').classList.add('hidden');
+            },
+            sliders: () => {
+                dom.offerSliderContainer.innerHTML = `<div class="offer-slider">${offers.map(o => `<div class="offer-card" style="background-image: ${o.image};"></div>`).join('')}</div>`;
+            },
+            cartModal: () => {
+                const modal = document.getElementById('cart-modal');
+                if (state.cart.length === 0) { pages.closeModal(modal); return; }
+                const subtotal = state.cart.reduce((s, i) => s + i.price * i.quantity, 0);
+                const deliveryFee = 30;
+                const gst = Math.round(subtotal * 0.05);
+                const total = subtotal + deliveryFee + gst;
+                let itemsHTML = state.cart.map(item => `<div class="cart-item"><div class="cart-item-details"><h4>${item.name}</h4><p>₹${item.price}</p></div><div class="quantity-control"><button onclick="cartManager.updateQuantity(${item.id}, -1)">-</button><span>${item.quantity}</span><button onclick="cartManager.updateQuantity(${item.id}, 1)">+</button></div></div>`).join('');
+                modal.querySelector('.modal-content').innerHTML = `<div style="display: flex; justify-content: space-between; align-items: center;"><h2>Your Cart</h2><button class="clear-cart-btn" onclick="cartManager.clear()">Clear Cart</button></div><div class="cart-item-list">${itemsHTML}</div><div class="billing-details"><div class="billing-row"><span>Subtotal</span><span>₹${subtotal}</span></div><div class="billing-row"><span>Delivery Fee</span><span>₹${deliveryFee}</span></div><div class="billing-row"><span>GST (5%)</span><span>₹${gst}</span></div><div class="billing-row" id="grand-total-row"><span>To Pay</span><span>₹${total}</span></div></div><button class="action-btn" onclick="cartManager.placeOrder()" style="margin-top: 20px;">Place Order</button>`;
+                pages.openModal(modal);
+            },
+            searchResults: (query = '') => {
+                const listEl = dom.searchResultList;
+                const emptyEl = document.getElementById('search-empty-state');
+                if (!query) {
+                    listEl.innerHTML = `<p style="text-align: center; color: var(--text-secondary); padding: 40px 0;"><i class="fas fa-search" style="font-size: 2rem; margin-bottom: 10px;"></i><br>Find your next meal.</p>`;
+                    emptyEl.classList.add('hidden');
+                    return;
+                }
+                query = query.toLowerCase();
+                const filtered = restaurants.filter(r => r.name.toLowerCase().includes(query) || r.menu.some(item => item.name.toLowerCase().includes(query)));
+                listEl.innerHTML = '';
+                emptyEl.classList.toggle('hidden', filtered.length > 0);
+                if (filtered.length > 0) {
+                    filtered.forEach(r => listEl.innerHTML += `<div class="restaurant-card" data-id="${r.id}"><img class="restaurant-card-image" src="${r.image}" alt="${r.name}"><div class="restaurant-card-info"><h3>${r.name}</h3><div><span class="rating"><i class="fas fa-star" style="color:var(--rating-gold);"></i> ${r.rating}</span> • <span>${r.tags[0]}</span></div></div></div>`);
+                }
+            },
+        };
+
+        const pages = {
+            switch: (targetId) => { document.querySelector('.nav-item.active').classList.remove('active'); document.querySelector(`.nav-item[data-target="${targetId}"]`).classList.add('active'); document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === targetId)); },
+            openModal: (modal) => { modal.classList.add('visible'); },
+            closeModal: (modal) => { modal.classList.remove('visible'); },
+            openDetail: (modal) => { modal.classList.add('active'); document.body.style.overflow = 'hidden'; },
+            closeDetail: (modal) => { modal.classList.remove('active'); document.body.style.overflow = 'auto'; },
+            openRestaurant: (id) => {
+                const r = restaurants.find(res => res.id === id);
+                if (!r) return;
+                let menuHTML = r.menu.map(item => `<div class="menu-item"><div class="menu-item-info"><img src="${item.image}"><div><h4>${item.name}</h4><p>₹${item.price}</p></div></div><button class="add-btn" data-item-id="${item.id}" data-item-name="${item.name}" data-item-price="${item.price}">ADD</button></div>`).join('');
+                dom.restaurantPage.innerHTML = `<div class="detail-header"><button class="back-btn" onclick="pages.closeDetail(dom.restaurantPage)"><i class="fas fa-arrow-left"></i></button><img class="detail-hero-image" src="${r.image}"></div><div class="detail-info"><h1>${r.name}</h1><p class="tags">${r.tags.join(', ')}</p><div class="container">${menuHTML}</div></div>`;
+                pages.openDetail(dom.restaurantPage);
+            },
+            closeRiderTracking: () => { dom.riderTrackingModal.classList.remove('active'); document.body.style.overflow = 'auto'; clearInterval(riderAnimation); },
+            openProfileModal: (modalId) => {
+                const modal = document.getElementById(modalId);
+                let title = modalId.replace('-modal','').replace('-',' '); title = title.charAt(0).toUpperCase() + title.slice(1);
+                let content = `<h2>${title}</h2>`;
+                if (modalId === 'order-history-modal') {
+                    content += state.orderHistory.length > 0 ? state.orderHistory.map(o => `<div style="padding:10px; border-bottom:1px solid #333;">Order from <b>${o.restaurant}</b> - ₹${o.total} on ${o.date}</div>`).join('') : "No past orders.";
+                } else if (modalId === 'addresses-modal') {
+                    content += "<div><b>Home:</b> Dandepally, Elkathurthi, Reddy wada, Hanamkonda, 505476</div><hr><div class='form-group'><label>Add New Address</label><input type='text' placeholder='Flat No, Street Name'></div><button class='action-btn'>Save</button>";
+                } else if (modalId === 'payments-modal') {
+                    content += "<div>Visa Card **** 1234</div><hr><div class='form-group'><label>Add New Card</label><input type='text' placeholder='Card Number'></div><button class='action-btn'>Save</button>";
+                }
+                modal.querySelector('.container').innerHTML = `<button class="back-btn" onclick="pages.closeDetail(document.getElementById('${modalId}'))"><i class="fas fa-arrow-left"></i></button>` + content;
+                pages.openDetail(modal);
+            }
+        };
+        window.pages = pages;
+
+        const cartManager = {
+            add: (id, name, price) => { const item = state.cart.find(i => i.id === id); if (item) item.quantity++; else state.cart.push({ id, name, price, quantity: 1 }); cartManager.updateView(); cartManager.showToast(`${name} added`); persistence.save(); },
+            updateQuantity: (id, change) => { const item = state.cart.find(i => i.id === id); if (item) { item.quantity += change; if (item.quantity <= 0) state.cart = state.cart.filter(i => i.id !== id); } render.cartModal(); cartManager.updateView(); persistence.save(); },
+            clear: () => { state.cart = []; render.cartModal(); cartManager.updateView(); persistence.save(); },
+            updateView: () => { dom.cartView.classList.toggle('visible', state.cart.length > 0); if (state.cart.length > 0) { const totalItems = state.cart.reduce((s, i) => s + i.quantity, 0); const totalPrice = state.cart.reduce((s, i) => s + i.price * i.quantity, 0); dom.cartInfo.textContent = `${totalItems} item${totalItems > 1 ? 's' : ''} | ₹${totalPrice}`; } },
+            showToast: (message) => { dom.toast.textContent = message; dom.toast.classList.add('show'); setTimeout(() => dom.toast.classList.remove('show'), 3000); },
+            placeOrder: () => {
+                if (state.cart.length === 0) return;
+                const r = restaurants.find(res => res.menu.some(m => m.id === state.cart[0].id));
+                const subtotal = state.cart.reduce((s, i) => s + i.price * i.quantity, 0);
+                const total = subtotal + 30 + Math.round(subtotal * 0.05);
+                state.orderHistory.unshift({ restaurant: r.name, total, date: new Date().toLocaleDateString(), items: [...state.cart] });
+                state.cart = [];
+                pages.closeDetail(document.getElementById('cart-modal'));
+                orderTracker.start({ lat: r.lat, lng: r.lng }, { lat: 18.1750, lng: 79.5150 }); // Dandepally Coordinates
+                persistence.save();
+            }
+        };
+        window.cartManager = cartManager;
+
+        const orderTracker = {
+            start: (origin, destination) => {
+                dom.riderTrackingModal.classList.add('active');
+                document.getElementById('delivery-address-display').textContent = "Dandepally, Hanamkonda";
+                document.body.style.overflow = 'hidden';
+                if (!trackingMap) trackingMap = new google.maps.Map(document.getElementById("tracking-map"), { zoom: 15, center: origin, disableDefaultUI: true, styles:[{featureType:"all",elementType:"labels.text.fill",stylers:[{color:"#ffffff"}]},{featureType:"all",elementType:"labels.text.stroke",stylers:[{color:"#000000"},{lightness:13}]},{featureType:"administrative",elementType:"geometry.fill",stylers:[{color:"#000000"}]},{featureType:"administrative",elementType:"geometry.stroke",stylers:[{color:"#144b53"},{lightness:14},{weight:1.4}]},{featureType:"landscape",elementType:"all",stylers:[{color:"#08304b"}]},{featureType:"poi",elementType:"geometry",stylers:[{color:"#0c4152"},{lightness:5}]},{featureType:"road.highway",elementType:"geometry.fill",stylers:[{color:"#000000"}]},{featureType:"road.highway",elementType:"geometry.stroke",stylers:[{color:"#0b434f"},{lightness:25}]},{featureType:"road.arterial",elementType:"geometry.fill",stylers:[{color:"#000000"}]},{featureType:"road.arterial",elementType:"geometry.stroke",stylers:[{color:"#0b3d51"},{lightness:16}]},{featureType:"road.local",elementType:"geometry",stylers:[{color:"#000000"}]},{featureType:"transit",elementType:"all",stylers:[{color:"#146474"}]},{featureType:"water",elementType:"all",stylers:[{color:"#021019"}]}] });
+                else trackingMap.setCenter(origin);
+                const riderMarker = new google.maps.Marker({ map: trackingMap, icon: { url: 'https://cdn-icons-png.flaticon.com/512/175/175479.png', scaledSize: new google.maps.Size(40, 40) } });
+                const directionsService = new google.maps.DirectionsService();
+                directionsService.route({ origin, destination, travelMode: google.maps.TravelMode.DRIVING }, (res, status) => {
+                    if (status !== 'OK') { alert("Could not calculate directions."); return; }
+                    new google.maps.DirectionsRenderer({ map: trackingMap, suppressMarkers: true, polylineOptions: { strokeColor: '#00A79D', strokeWeight: 5 } }).setDirections(res);
+                    const route = res.routes[0].overview_path;
+                    let i = 0;
+                    riderAnimation = setInterval(() => { if (i >= route.length) { clearInterval(riderAnimation); return; } riderMarker.setPosition(route[i]); trackingMap.panTo(route[i++]); }, 400);
+                });
+            }
+        };
+
+        const persistence = {
+            save: () => { localStorage.setItem('urbanBitesState', JSON.stringify(state)); },
+            load: () => { const savedState = localStorage.getItem('urbanBitesState'); if (savedState) { Object.assign(state, JSON.parse(savedState)); } cartManager.updateView(); }
+        };
+
+        const init = () => {
+            setTimeout(() => { dom.splash.style.opacity = '0'; setTimeout(() => dom.splash.style.display = 'none', 500); }, 1500);
+            persistence.load();
+            render.sliders();
+            render.restaurants();
+            document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => pages.switch(item.dataset.target)));
+            dom.categoryContainer.addEventListener('click', e => { const card = e.target.closest('.category-card'); if (card) { dom.categoryContainer.querySelector('.active').classList.remove('active'); card.classList.add('active'); state.currentFilter = card.dataset.filter; dom.searchInput.value = ''; render.restaurants(state.currentFilter); } });
+            dom.searchInput.addEventListener('input', e => render.restaurants(state.currentFilter, e.target.value));
+            dom.restaurantList.addEventListener('click', e => { const card = e.target.closest('.restaurant-card'); if (card) pages.openRestaurant(parseInt(card.dataset.id)); });
+            dom.restaurantPage.addEventListener('click', e => { if (e.target.classList.contains('add-btn')) { const { itemId, itemName, itemPrice } = e.target.dataset; cartManager.add(parseInt(itemId), itemName, parseInt(itemPrice)); } });
+            dom.cartView.addEventListener('click', render.cartModal);
+            dom.logoutBtn.addEventListener('click', () => { if (confirm("Are you sure you want to logout? This will clear your cart and order history.")) { localStorage.removeItem('urbanBitesState'); location.reload(); } });
+            document.querySelectorAll('.profile-option').forEach(el => el.addEventListener('click', () => pages.openProfileModal(el.dataset.modal)));
+            document.getElementById('cart-modal').addEventListener('click', (e) => { if (e.target.id === 'cart-modal') { pages.closeModal(document.getElementById('cart-modal')); } });
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
